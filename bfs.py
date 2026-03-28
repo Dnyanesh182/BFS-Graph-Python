@@ -1,65 +1,57 @@
-# UC4 – Count number of nodes visited during BFS traversal
+# UC5 – Apply BFS on tree structure (level order traversal)
 
-from typing import Dict, List, Set, Tuple
+from typing import Optional, List
 from collections import deque
 
 
-class Graph:
-    """Graph implementation with BFS node counting."""
+class TreeNode:
+    """Binary Tree Node."""
 
-    def __init__(self) -> None:
-        self.adj_list: Dict[int, List[int]] = {}
+    def __init__(self, value: int) -> None:
+        self.value = value
+        self.left: Optional["TreeNode"] = None
+        self.right: Optional["TreeNode"] = None
 
-    def add_edge(self, u: int, v: int) -> None:
-        """Add edge to graph (undirected)."""
-        self.adj_list.setdefault(u, []).append(v)
-        self.adj_list.setdefault(v, []).append(u)
 
-    def bfs(self, start: int) -> Tuple[List[int], int]:
+class BinaryTree:
+    """Binary Tree with BFS traversal."""
+
+    @staticmethod
+    def level_order(root: Optional[TreeNode]) -> List[int]:
         """
-        Perform BFS traversal and count visited nodes.
+        Perform BFS (level-order traversal) on tree.
 
-        :param start: Starting node
-        :return: (traversal list, node count)
+        :param root: Root node of tree
+        :return: List of values in level order
         """
-        if start not in self.adj_list:
-            return [], 0
+        if not root:
+            return []
 
-        visited: Set[int] = set()
-        queue = deque([start])
+        queue = deque([root])
         traversal: List[int] = []
-        count: int = 0
-
-        visited.add(start)
 
         while queue:
             node = queue.popleft()
-            traversal.append(node)
-            count += 1
+            traversal.append(node.value)
 
-            for neighbor in self.adj_list[node]:
-                if neighbor not in visited:
-                    visited.add(neighbor)
-                    queue.append(neighbor)
+            if node.left:
+                queue.append(node.left)
+            if node.right:
+                queue.append(node.right)
 
-        return traversal, count
+        return traversal
 
 
 def main() -> None:
     """Main execution function."""
-    graph = Graph()
+    # Create tree
+    root = TreeNode(1)
+    root.left = TreeNode(2)
+    root.right = TreeNode(3)
+    root.left.left = TreeNode(4)
+    root.left.right = TreeNode(5)
 
-    graph.add_edge(0, 1)
-    graph.add_edge(0, 2)
-    graph.add_edge(1, 3)
-    graph.add_edge(2, 4)
-
-    print("Adjacency List:", graph.adj_list)
-
-    traversal, count = graph.bfs(0)
-
-    print("BFS Traversal:", traversal)
-    print("Total Nodes Visited:", count)
+    print("Level Order Traversal:", BinaryTree.level_order(root))
 
 
 if __name__ == "__main__":
