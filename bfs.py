@@ -1,57 +1,80 @@
-# UC5 – Apply BFS on tree structure (level order traversal)
+# UC6 – Find shortest path in unweighted graph using BFS
 
-from typing import Optional, List
+from typing import Dict, List, Optional
 from collections import deque
 
 
-class TreeNode:
-    """Binary Tree Node."""
+class Graph:
+    """Graph implementation to find shortest path using BFS."""
 
-    def __init__(self, value: int) -> None:
-        self.value = value
-        self.left: Optional["TreeNode"] = None
-        self.right: Optional["TreeNode"] = None
+    def __init__(self) -> None:
+        self.adj_list: Dict[int, List[int]] = {}
 
+    def add_edge(self, u: int, v: int) -> None:
+        """Add edge (undirected)."""
+        self.adj_list.setdefault(u, []).append(v)
+        self.adj_list.setdefault(v, []).append(u)
 
-class BinaryTree:
-    """Binary Tree with BFS traversal."""
-
-    @staticmethod
-    def level_order(root: Optional[TreeNode]) -> List[int]:
+    def shortest_path(self, start: int, target: int) -> Optional[List[int]]:
         """
-        Perform BFS (level-order traversal) on tree.
+        Find shortest path using BFS.
 
-        :param root: Root node of tree
-        :return: List of values in level order
+        :param start: Source node
+        :param target: Destination node
+        :return: Path list or None
         """
-        if not root:
-            return []
+        if start not in self.adj_list or target not in self.adj_list:
+            return None
 
-        queue = deque([root])
-        traversal: List[int] = []
+        queue = deque([start])
+        visited = set([start])
+        parent: Dict[int, int] = {}
 
         while queue:
             node = queue.popleft()
-            traversal.append(node.value)
 
-            if node.left:
-                queue.append(node.left)
-            if node.right:
-                queue.append(node.right)
+            if node == target:
+                return self._reconstruct_path(parent, start, target)
 
-        return traversal
+            for neighbor in self.adj_list[node]:
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    parent[neighbor] = node
+                    queue.append(neighbor)
+
+        return None
+
+    @staticmethod
+    def _reconstruct_path(parent: Dict[int, int], start: int, target: int) -> List[int]:
+        """Reconstruct path from parent map."""
+        path: List[int] = [target]
+
+        while target != start:
+            target = parent[target]
+            path.append(target)
+
+        path.reverse()
+        return path
 
 
 def main() -> None:
     """Main execution function."""
-    # Create tree
-    root = TreeNode(1)
-    root.left = TreeNode(2)
-    root.right = TreeNode(3)
-    root.left.left = TreeNode(4)
-    root.left.right = TreeNode(5)
+    graph = Graph()
 
-    print("Level Order Traversal:", BinaryTree.level_order(root))
+    graph.add_edge(0, 1)
+    graph.add_edge(0, 2)
+    graph.add_edge(1, 3)
+    graph.add_edge(2, 4)
+    graph.add_edge(3, 5)
+
+    print("Adjacency List:", graph.adj_list)
+
+    path = graph.shortest_path(0, 5)
+
+    if path:
+        print("Shortest Path:", path)
+    else:
+        print("No path found")
 
 
 if __name__ == "__main__":
