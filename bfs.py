@@ -1,11 +1,11 @@
-# UC9 – Detect cycle in graph using BFS
+# UC10 – Refactor BFS implementation using clean code practices and reusable functions
 
-from typing import Dict, List, Set, Tuple
+from typing import Dict, List, Set
 from collections import deque
 
 
 class Graph:
-    """Graph implementation for cycle detection using BFS."""
+    """Refactored Graph with reusable BFS methods."""
 
     def __init__(self) -> None:
         self.adj_list: Dict[int, List[int]] = {}
@@ -15,49 +15,64 @@ class Graph:
         self.adj_list.setdefault(u, []).append(v)
         self.adj_list.setdefault(v, []).append(u)
 
-    def has_cycle(self) -> bool:
-        """Detect cycle in graph using BFS."""
+    def bfs(self, start: int) -> List[int]:
+        """
+        Perform BFS from a starting node.
+
+        :param start: Starting node
+        :return: Traversal list
+        """
+        if start not in self.adj_list:
+            return []
+
         visited: Set[int] = set()
+        return self._bfs_traverse(start, visited)
+
+    def bfs_all(self) -> List[int]:
+        """
+        Perform BFS for entire graph (handles disconnected graphs).
+
+        :return: Full traversal list
+        """
+        visited: Set[int] = set()
+        traversal: List[int] = []
 
         for node in self.adj_list:
             if node not in visited:
-                if self._bfs_cycle(node, visited):
-                    return True
-        return False
+                traversal.extend(self._bfs_traverse(node, visited))
 
-    def _bfs_cycle(self, start: int, visited: Set[int]) -> bool:
-        """Helper BFS to detect cycle."""
-        queue = deque([(start, -1)])  # (node, parent)
+        return traversal
+
+    def _bfs_traverse(self, start: int, visited: Set[int]) -> List[int]:
+        """Reusable BFS traversal logic."""
+        queue = deque([start])
+        result: List[int] = []
         visited.add(start)
 
         while queue:
-            current, parent = queue.popleft()
+            node = queue.popleft()
+            result.append(node)
 
-            for neighbor in self.adj_list[current]:
+            for neighbor in self.adj_list[node]:
                 if neighbor not in visited:
                     visited.add(neighbor)
-                    queue.append((neighbor, current))
-                elif neighbor != parent:
-                    return True  # cycle detected
+                    queue.append(neighbor)
 
-        return False
+        return result
 
 
 def main() -> None:
     """Main execution function."""
     graph = Graph()
 
-    # Create graph with cycle
     graph.add_edge(0, 1)
-    graph.add_edge(1, 2)
-    graph.add_edge(2, 0)  # cycle
+    graph.add_edge(0, 2)
+    graph.add_edge(3, 4)  # disconnected component
 
     print("Adjacency List:", graph.adj_list)
 
-    if graph.has_cycle():
-        print("Cycle detected in graph")
-    else:
-        print("No cycle detected")
+    print("BFS from node 0:", graph.bfs(0))
+    print("Full BFS traversal:", graph.bfs_all())
 
 
 if __name__ == "__main__":
