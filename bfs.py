@@ -1,6 +1,6 @@
-# UC1 – Implement BFS traversal on a graph using queue (adjacency list)
+# UC2 – Implement BFS traversal using iterative approach with visited tracking
 
-from typing import Dict, List
+from typing import Dict, List, Set
 from collections import deque
 
 
@@ -12,17 +12,12 @@ class Graph:
 
     def add_edge(self, u: int, v: int) -> None:
         """Add edge to graph (undirected)."""
-        if u not in self.adj_list:
-            self.adj_list[u] = []
-        if v not in self.adj_list:
-            self.adj_list[v] = []
-
-        self.adj_list[u].append(v)
-        self.adj_list[v].append(u)
+        self.adj_list.setdefault(u, []).append(v)
+        self.adj_list.setdefault(v, []).append(u)
 
     def bfs(self, start: int) -> List[int]:
         """
-        Perform BFS traversal from start node.
+        Perform BFS traversal using iterative approach with visited tracking.
 
         :param start: Starting node
         :return: BFS traversal order
@@ -30,20 +25,20 @@ class Graph:
         if start not in self.adj_list:
             return []
 
-        visited = set()
+        visited: Set[int] = set()
         queue = deque([start])
         traversal: List[int] = []
 
-        visited.add(start)
-
         while queue:
             node = queue.popleft()
-            traversal.append(node)
 
-            for neighbor in self.adj_list[node]:
-                if neighbor not in visited:
-                    visited.add(neighbor)
-                    queue.append(neighbor)
+            if node not in visited:
+                visited.add(node)
+                traversal.append(node)
+
+                for neighbor in self.adj_list[node]:
+                    if neighbor not in visited:
+                        queue.append(neighbor)
 
         return traversal
 
@@ -52,12 +47,10 @@ def main() -> None:
     """Main execution function."""
     graph = Graph()
 
-    # Creating graph
     graph.add_edge(0, 1)
     graph.add_edge(0, 2)
     graph.add_edge(1, 3)
-    graph.add_edge(1, 4)
-    graph.add_edge(2, 5)
+    graph.add_edge(2, 4)
 
     print("Adjacency List:", graph.adj_list)
 
